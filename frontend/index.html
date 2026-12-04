@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HotelFlow PMS — Система учета посетителей отеля</title>
+    <link rel="stylesheet" href="/static/css/styles.css" />
+    <link rel="stylesheet" href="/static/css/print.css" media="print" />
+</head>
+<body>
+    <!-- Экран авторизации -->
+    <section id="login-view" class="login-screen">
+        <div class="login-layout">
+            <div class="login-card card">
+                <div class="brand-header">
+                    <div class="brand-logo" aria-hidden="true">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M9 10h.01M15 10h.01" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h1>HotelFlow PMS</h1>
+                        <p class="muted">Автоматизация учета посетителей отеля</p>
+                    </div>
+                </div>
+
+                <form id="login-form" class="form-stack">
+                    <div class="field">
+                        <label for="login-username">Логин сотрудника</label>
+                        <input id="login-username" name="username" type="text" placeholder="Например: reception" required autocomplete="username" />
+                    </div>
+                    <div class="field">
+                        <label for="login-password">Пароль</label>
+                        <input id="login-password" name="password" type="password" placeholder="Введите пароль" required autocomplete="current-password" />
+                    </div>
+                    <div id="login-error" class="alert alert-danger hidden"></div>
+                    <button type="submit" class="btn btn-primary btn-block">Войти в систему</button>
+                </form>
+
+                <div class="login-footer-note">
+                    <span>Валюта расчетов: <strong>RUB (₽)</strong></span>
+                    <span>API Docs: <a href="/docs" target="_blank" rel="noopener">Swagger UI</a></span>
+                </div>
+            </div>
+
+            <div class="demo-panel card">
+                <div class="demo-panel-header">
+                    <h2>Демо-аккаунты и роли доступа</h2>
+                    <p class="muted">Нажмите на любую карточку, чтобы автоматически подставить логин и пароль.</p>
+                </div>
+                <div id="demo-accounts-grid" class="demo-accounts-grid"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Основной интерфейс ИС -->
+    <div id="app-shell" class="app-shell hidden">
+        <aside id="sidebar" class="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-logo small">HF</div>
+                <div>
+                    <div class="brand-title">HotelFlow</div>
+                    <div class="brand-sub">PMS Отеля</div>
+                </div>
+            </div>
+
+            <nav id="nav-menu" class="nav-menu"></nav>
+
+            <div class="sidebar-footer">
+                <div class="user-card">
+                    <div class="user-avatar" id="user-avatar-initials">АД</div>
+                    <div class="user-meta">
+                        <div id="user-badge-name" class="user-name">—</div>
+                        <div id="user-badge-role" class="user-role">—</div>
+                    </div>
+                </div>
+                <button id="logout-btn" class="btn btn-ghost btn-sm btn-block" type="button">Выйти</button>
+            </div>
+        </aside>
+
+        <div class="main-area">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button id="mobile-menu-btn" class="btn btn-icon" type="button" title="Меню">☰</button>
+                    <div>
+                        <h1 id="page-title" class="page-title">Дашборд</h1>
+                        <div id="today-badge" class="muted small-text"></div>
+                    </div>
+                </div>
+                <div class="topbar-actions">
+                    <button id="quick-booking-btn" class="btn btn-primary btn-sm" type="button">+ Новая бронь</button>
+                    <button id="theme-toggle-btn" class="btn btn-secondary btn-sm" type="button" title="Переключить тему">◐ Тема</button>
+                </div>
+            </header>
+
+            <main id="page-content" class="page-content"></main>
+        </div>
+    </div>
+
+    <div id="modal-root"></div>
+    <div id="toast-container" class="toast-container"></div>
+    <section id="print-area" class="print-area"></section>
+
+    <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>

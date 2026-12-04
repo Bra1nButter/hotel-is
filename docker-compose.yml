@@ -1,0 +1,43 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: hotelflow_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-hotelflow}
+      POSTGRES_USER: ${POSTGRES_USER:-hotelflow}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-hotelflow_secret}
+    ports:
+      - "5432:5432"
+    volumes:
+      - hotelflow_pgdata:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/01_init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-hotelflow} -d ${POSTGRES_DB:-hotelflow}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: hotelflow_app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-hotelflow}:${POSTGRES_PASSWORD:-hotelflow_secret}@db:5432/${POSTGRES_DB:-hotelflow}
+      APP_SECRET_KEY: ${APP_SECRET_KEY:-coursework-dev-secret-key-2026}
+      TOKEN_TTL_SECONDS: ${TOKEN_TTL_SECONDS:-43200}
+      SHOW_DEMO_HINTS: ${SHOW_DEMO_HINTS:-true}
+      CURRENCY_CODE: ${CURRENCY_CODE:-RUB}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-https://api.openai.com/v1}
+      LLM_MODEL: ${LLM_MODEL:-gpt-4o-mini}
+    ports:
+      - "8000:8000"
+
+volumes:
+  hotelflow_pgdata:

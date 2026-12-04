@@ -1,0 +1,43 @@
+@media print {
+    body {
+        background: #fff !important;
+        color: #000 !important;
+        font-size: 12pt;
+    }
+    body > *:not(#print-area) {
+        display: none !important;
+    }
+    #print-area {
+        display: block !important;
+        padding: 10mm;
+        font-family: "Times New Roman", Georgia, serif;
+    }
+    .print-doc-header {
+        display: flex;
+        justify-content: space-between;
+        border-bottom: 2px solid #000;
+        padding-bottom: 8px;
+        margin-bottom: 14px;
+    }
+    .print-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 12px 0;
+    }
+    .print-table th, .print-table td {
+        border: 1px solid #333;
+        padding: 6px 8px;
+        text-align: left;
+    }
+    .print-totals {
+        margin-top: 12px;
+        text-align: right;
+        line-height: 1.7;
+    }
+    .print-signatures {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 30px;
+        padding-top: 12px;
+    }
+}
