@@ -1,7 +1,8 @@
 from dataclasses import dataclass
 from typing import Callable
 
-from fastapi import Depends, Header, Request
+from fastapi import Depends, Request
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from backend.core.config import AppConfig
 from backend.core.database import DatabaseManager
@@ -23,6 +24,12 @@ from backend.services.housekeeping_service import HousekeepingService
 from backend.services.payment_service import PaymentService
 from backend.services.room_service import RoomService
 from backend.services.service_catalog_service import ServiceCatalogService
+
+bearer_scheme = HTTPBearer(
+    scheme_name="JWT-токен (Bearer)",
+    description="Вставьте access_token, полученный в ответе метода POST /api/auth/login",
+    auto_error=False,
+)
 
 
 @dataclass
@@ -96,13 +103,12 @@ def get_container(request: Request) -> AppContainer:
 
 
 def get_current_user(
-    authorization: str | None = Header(default=None),
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
     container: AppContainer = Depends(get_container),
 ) -> dict:
-    if not authorization or not authorization.lower().startswith("bearer "):
+    if not credentials or credentials.scheme.lower() != "bearer" or not credentials.credentials:
         raise UnauthorizedError("Требуется авторизация (отсутствует токен доступа).")
-    token = authorization.split(" ", 1)[1].strip()
-    payload = container.token_service.decode_token(token)
+    payload = container.token_service.decode_token(credentials.credentials.strip())
     if not payload:
         raise UnauthorizedError("Сессия истекла или токен недействителен.")
     staff = container.staff_repo.get_by_id(int(payload["sub"]))

@@ -33,7 +33,7 @@ services:
       SHOW_DEMO_HINTS: ${SHOW_DEMO_HINTS:-true}
       CURRENCY_CODE: ${CURRENCY_CODE:-RUB}
     ports:
-      - "8001:8000"
+      - "${BACKEND_PORT:-8001}:8000"
 
   frontend:
     build:
@@ -44,7 +44,7 @@ services:
     depends_on:
       - backend
     ports:
-      - "8000:80"
+      - "${FRONTEND_PORT:-8080}:80"
 
 volumes:
   hotelflow_pgdata:

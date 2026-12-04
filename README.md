@@ -8,15 +8,15 @@
 - **frontend (Nginx + HTML5 + CSS3 + Vanilla JS):** адаптивный интерфейс без сторонних CDN, проксирование `/api/` на `backend`.
 
 ## Быстрый запуск через Docker
-1. Пересоздайте контейнеры (после обновления архитектуры рекомендуется очистить старые контейнеры/том):
+1. Удалите старые orphan-контейнеры и поднимите проект:
 ```bash
-docker compose down -v
-docker compose up --build
+docker compose down --remove-orphans
+docker compose up -d --build
 ```
 2. Откройте в браузере:
-- Интерфейс ИС (Nginx): `http://localhost:8000`
-- Документация API (Swagger UI): `http://localhost:8000/docs`
-- Прямой порт API (при необходимости): `http://localhost:8001/health`
+- Интерфейс ИС (Nginx): `http://localhost:8080`
+- Документация API (Swagger UI): `http://localhost:8080/docs`
+- Прямой адрес бэкенда (при необходимости): `http://localhost:8001/health`
 
 ## Демонстрационные учетные записи
 На экране входа доступны интерактивные карточки-подсказки:
