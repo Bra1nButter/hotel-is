@@ -1,7 +1,7 @@
 from datetime import date, timedelta
 from typing import Any
 
-import psycopg2
+from psycopg2 import IntegrityError
 
 from backend.core.exceptions import ConflictError, NotFoundError, ValidationError
 from backend.repositories.booking_repo import BookingRepository
@@ -21,14 +21,18 @@ class RoomService:
     def create_category(self, data: dict[str, Any]) -> dict[str, Any]:
         try:
             return self._room_repo.create_category(data)
-        except psycopg2.errors.UniqueViolation:
-            raise ConflictError(f"Категория «{data['name']}» уже существует.")
+        except IntegrityError as exc:
+            if getattr(exc, "pgcode", None) == "23505":
+                raise ConflictError(f"Категория «{data['name']}» уже существует.")
+            raise
 
     def update_category(self, category_id: int, data: dict[str, Any]) -> dict[str, Any]:
         try:
             updated = self._room_repo.update_category(category_id, data)
-        except psycopg2.errors.UniqueViolation:
-            raise ConflictError(f"Категория «{data['name']}» уже существует.")
+        except IntegrityError as exc:
+            if getattr(exc, "pgcode", None) == "23505":
+                raise ConflictError(f"Категория «{data['name']}» уже существует.")
+            raise
         if not updated:
             raise NotFoundError("Категория номера не найдена.")
         return updated
@@ -46,8 +50,10 @@ class RoomService:
             raise NotFoundError("Указанная категория номера не найдена.")
         try:
             return self._room_repo.create_room(room_number.strip(), floor, category_id, notes.strip())
-        except psycopg2.errors.UniqueViolation:
-            raise ConflictError(f"Номер комнаты «{room_number}» уже существует.")
+        except IntegrityError as exc:
+            if getattr(exc, "pgcode", None) == "23505":
+                raise ConflictError(f"Номер комнаты «{room_number}» уже существует.")
+            raise
 
     def update_room_status(self, room_id: int, new_status: str) -> dict[str, Any]:
         room = self._room_repo.get_room(room_id)

@@ -13,9 +13,6 @@ class AppConfig:
     token_ttl_seconds: int
     show_demo_hints: bool
     currency_code: str
-    llm_api_key: str
-    llm_base_url: str
-    llm_model: str
 
     @classmethod
     def from_env(cls) -> "AppConfig":
@@ -30,7 +27,4 @@ class AppConfig:
             token_ttl_seconds=int(os.getenv("TOKEN_TTL_SECONDS", "43200")),
             show_demo_hints=os.getenv("SHOW_DEMO_HINTS", "true").lower() in ("1", "true", "yes"),
             currency_code=os.getenv("CURRENCY_CODE", "RUB"),
-            llm_api_key=os.getenv("LLM_API_KEY", "").strip(),
-            llm_base_url=os.getenv("LLM_BASE_URL", "https://api.openai.com/v1").rstrip("/"),
-            llm_model=os.getenv("LLM_MODEL", "gpt-4o-mini"),
         )

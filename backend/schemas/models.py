@@ -94,8 +94,3 @@ class HousekeepingUpdatePayload(BaseModel):
     status: Literal["pending", "in_progress", "done"]
     assigned_to: int | None = None
     notes: str | None = None
-
-
-class RagAskPayload(BaseModel):
-    question: str = Field(min_length=2, max_length=600)
-    top_k: int = Field(default=4, ge=1, le=8)

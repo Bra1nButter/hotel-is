@@ -16,28 +16,35 @@ services:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-hotelflow} -d ${POSTGRES_DB:-hotelflow}"]
       interval: 5s
       timeout: 5s
-      retries: 10
+      retries: 12
 
-  app:
+  backend:
     build:
       context: .
-      dockerfile: Dockerfile
-    container_name: hotelflow_app
+      dockerfile: Dockerfile.backend
+    container_name: hotelflow_backend
     restart: unless-stopped
     depends_on:
-      db:
-        condition: service_healthy
+      - db
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-hotelflow}:${POSTGRES_PASSWORD:-hotelflow_secret}@db:5432/${POSTGRES_DB:-hotelflow}
       APP_SECRET_KEY: ${APP_SECRET_KEY:-coursework-dev-secret-key-2026}
       TOKEN_TTL_SECONDS: ${TOKEN_TTL_SECONDS:-43200}
       SHOW_DEMO_HINTS: ${SHOW_DEMO_HINTS:-true}
       CURRENCY_CODE: ${CURRENCY_CODE:-RUB}
-      LLM_API_KEY: ${LLM_API_KEY:-}
-      LLM_BASE_URL: ${LLM_BASE_URL:-https://api.openai.com/v1}
-      LLM_MODEL: ${LLM_MODEL:-gpt-4o-mini}
     ports:
-      - "8000:8000"
+      - "8001:8000"
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    container_name: hotelflow_frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "8000:80"
 
 volumes:
   hotelflow_pgdata:

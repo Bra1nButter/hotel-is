@@ -2,7 +2,7 @@ from datetime import date, datetime
 import uuid
 from typing import Any
 
-import psycopg2
+from psycopg2 import IntegrityError
 
 from backend.core.exceptions import ConflictError, NotFoundError, ValidationError
 from backend.repositories.booking_repo import BookingRepository
@@ -118,10 +118,12 @@ class BookingService:
                 payment_method=payload.get("payment_method", "card"),
                 receipt_number=receipt_num,
             )
-        except psycopg2.errors.ExclusionViolation:
-            raise ConflictError(
-                f"Конфликт бронирования: номер {room['room_number']} уже занят на указанные даты."
-            )
+        except IntegrityError as exc:
+            if getattr(exc, "pgcode", None) == "23P01":
+                raise ConflictError(
+                    f"Конфликт бронирования: номер {room['room_number']} уже занят на указанные даты."
+                )
+            raise
         return self.get_booking_detail(booking_id)
 
     def check_in(self, booking_id: int) -> dict[str, Any]:
@@ -173,8 +175,10 @@ class BookingService:
             raise ConflictError("Продление невозможно: на эти даты уже оформлена следующая бронь.")
         try:
             self._booking_repo.update_check_out_date(booking_id, new_check_out_date)
-        except psycopg2.errors.ExclusionViolation:
-            raise ConflictError("Продление невозможно из-за пересечения дат с другой бронью.")
+        except IntegrityError as exc:
+            if getattr(exc, "pgcode", None) == "23P01":
+                raise ConflictError("Продление невозможно из-за пересечения дат с другой бронью.")
+            raise
         return self.get_booking_detail(booking_id)
 
     def cancel_booking(self, booking_id: int, status: str) -> dict[str, Any]:

@@ -1,6 +1,6 @@
 from typing import Any
 
-import psycopg2
+from psycopg2 import IntegrityError
 
 from backend.core.exceptions import ConflictError, NotFoundError
 from backend.repositories.guest_repo import GuestRepository
@@ -42,14 +42,18 @@ class GuestService:
     def create_guest(self, data: dict[str, Any]) -> dict[str, Any]:
         try:
             return self._guest_repo.create_guest(data)
-        except psycopg2.errors.UniqueViolation:
-            raise ConflictError("Гость с такими паспортными данными уже зарегистрирован.")
+        except IntegrityError as exc:
+            if getattr(exc, "pgcode", None) == "23505":
+                raise ConflictError("Гость с такими паспортными данными уже зарегистрирован.")
+            raise
 
     def update_guest(self, guest_id: int, data: dict[str, Any]) -> dict[str, Any]:
         try:
             updated = self._guest_repo.update_guest(guest_id, data)
-        except psycopg2.errors.UniqueViolation:
-            raise ConflictError("Другой гость уже использует указанные паспортные данные.")
+        except IntegrityError as exc:
+            if getattr(exc, "pgcode", None) == "23505":
+                raise ConflictError("Другой гость уже использует указанные паспортные данные.")
+            raise
         if not updated:
             raise NotFoundError("Гость не найден.")
         return updated

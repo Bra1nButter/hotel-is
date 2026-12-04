@@ -1,1 +1,0 @@
-# Модуль RAG (Retrieval-Augmented Generation) по базе знаний проекта.

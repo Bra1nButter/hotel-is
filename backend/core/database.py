@@ -2,6 +2,7 @@ from contextlib import contextmanager
 from typing import Iterator
 
 import psycopg2
+from psycopg2.extensions import connection as PgConnection
 from psycopg2.extras import RealDictCursor
 from psycopg2.pool import ThreadedConnectionPool
 
@@ -29,7 +30,7 @@ class DatabaseManager:
             self._pool = None
 
     @contextmanager
-    def connection(self) -> Iterator[psycopg2.extensions.connection]:
+    def connection(self) -> Iterator[PgConnection]:
         if self._pool is None:
             self.init_pool()
         assert self._pool is not None

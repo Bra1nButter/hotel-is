@@ -1,4 +1,5 @@
 import logging
+from pathlib import Path
 import time
 
 import psycopg2
@@ -9,8 +10,8 @@ from backend.core.security import PasswordHasher
 logger = logging.getLogger("hotelflow.startup")
 
 
-def wait_for_database(db: DatabaseManager, max_attempts: int = 15, delay_seconds: float = 2.0) -> None:
-    """Ожидает готовности PostgreSQL при холодном старте Docker Compose."""
+def wait_for_database(db: DatabaseManager, max_attempts: int = 40, delay_seconds: float = 2.0) -> None:
+    """Ожидает готовности PostgreSQL при старте Docker Compose."""
     last_err: Exception | None = None
     for attempt in range(1, max_attempts + 1):
         try:
@@ -25,6 +26,20 @@ def wait_for_database(db: DatabaseManager, max_attempts: int = 15, delay_seconds
             logger.warning("БД еще не готова (попытка %s/%s): %s", attempt, max_attempts, exc)
             time.sleep(delay_seconds)
     raise RuntimeError(f"Не удалось подключиться к PostgreSQL: {last_err}")
+
+
+def ensure_schema_initialized(db: DatabaseManager, init_sql_path: Path) -> None:
+    """Самовосстановление схемы БД, если том PostgreSQL был создан без init.sql."""
+    with db.cursor() as cur:
+        cur.execute("SELECT to_regclass('public.staff') AS tbl;")
+        row = cur.fetchone()
+        if row and row.get("tbl") is not None:
+            return
+        if not init_sql_path.exists():
+            raise RuntimeError(f"Не найден файл инициализации БД: {init_sql_path}")
+        logger.warning("Таблица staff не обнаружена. Выполняется инициализация из %s...", init_sql_path)
+        cur.execute(init_sql_path.read_text(encoding="utf-8"))
+        logger.info("Схема БД и демо-данные успешно инициализированы.")
 
 
 def bootstrap_staff_passwords(db: DatabaseManager, hasher: PasswordHasher) -> None:

@@ -1,6 +1,6 @@
 from typing import Any
 
-import psycopg2
+from psycopg2 import IntegrityError
 
 from backend.core.exceptions import ConflictError, NotFoundError, ValidationError
 from backend.repositories.booking_repo import BookingRepository
@@ -20,14 +20,18 @@ class ServiceCatalogService:
     def create_catalog_item(self, data: dict[str, Any]) -> dict[str, Any]:
         try:
             return self._service_repo.create_catalog_item(data)
-        except psycopg2.errors.UniqueViolation:
-            raise ConflictError(f"Услуга «{data['name']}» уже существует.")
+        except IntegrityError as exc:
+            if getattr(exc, "pgcode", None) == "23505":
+                raise ConflictError(f"Услуга «{data['name']}» уже существует.")
+            raise
 
     def update_catalog_item(self, service_id: int, data: dict[str, Any]) -> dict[str, Any]:
         try:
             updated = self._service_repo.update_catalog_item(service_id, data)
-        except psycopg2.errors.UniqueViolation:
-            raise ConflictError(f"Услуга «{data['name']}» уже существует.")
+        except IntegrityError as exc:
+            if getattr(exc, "pgcode", None) == "23505":
+                raise ConflictError(f"Услуга «{data['name']}» уже существует.")
+            raise
         if not updated:
             raise NotFoundError("Услуга не найдена.")
         return updated

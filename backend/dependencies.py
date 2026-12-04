@@ -7,11 +7,6 @@ from backend.core.config import AppConfig
 from backend.core.database import DatabaseManager
 from backend.core.exceptions import ForbiddenError, UnauthorizedError
 from backend.core.security import HmacTokenService, Pbkdf2PasswordHasher
-from backend.rag.chunker import MarkdownChunker
-from backend.rag.generator import AnswerGenerator, LocalExtractiveGenerator, OpenAICompatibleGenerator
-from backend.rag.rag_service import ProjectRagService
-from backend.rag.retriever import ProjectRetriever
-from backend.rag.vectorizer import TfIdfVectorizer
 from backend.repositories.analytics_repo import AnalyticsRepository
 from backend.repositories.booking_repo import BookingRepository
 from backend.repositories.guest_repo import GuestRepository
@@ -47,7 +42,6 @@ class AppContainer:
     payment_service: PaymentService
     housekeeping_service: HousekeepingService
     analytics_service: AnalyticsService
-    rag_service: ProjectRagService
 
 
 def build_container(config: AppConfig) -> AppContainer:
@@ -80,20 +74,6 @@ def build_container(config: AppConfig) -> AppContainer:
     housekeeping_service = HousekeepingService(hk_repo, room_repo)
     analytics_service = AnalyticsService(analytics_repo)
 
-    local_gen = LocalExtractiveGenerator()
-    generator: AnswerGenerator = (
-        OpenAICompatibleGenerator(
-            api_key=config.llm_api_key,
-            base_url=config.llm_base_url,
-            model=config.llm_model,
-            fallback=local_gen,
-        )
-        if config.llm_api_key
-        else local_gen
-    )
-    retriever = ProjectRetriever(config.base_dir, MarkdownChunker(), TfIdfVectorizer())
-    rag_service = ProjectRagService(retriever, generator)
-
     return AppContainer(
         config=config,
         db=db,
@@ -108,7 +88,6 @@ def build_container(config: AppConfig) -> AppContainer:
         payment_service=payment_service,
         housekeeping_service=housekeeping_service,
         analytics_service=analytics_service,
-        rag_service=rag_service,
     )
 
 

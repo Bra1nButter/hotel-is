@@ -4,7 +4,6 @@ import { renderDashboardPage } from "./pages/dashboard.js";
 import { renderFinancePage } from "./pages/finance.js";
 import { renderGuestsPage } from "./pages/guests.js";
 import { renderRackPage } from "./pages/rack.js";
-import { renderRagPage } from "./pages/rag.js";
 import { renderRoomsPage } from "./pages/rooms.js";
 import { ROLE_LABELS, escapeHtml, showToast } from "./ui.js";
 
@@ -15,7 +14,6 @@ const NAV_ITEMS = [
     { id: "guests", label: "Гости (CRM)", icon: "👥", roles: ["admin", "manager", "reception"] },
     { id: "rooms", label: "Номера и уборка", icon: "🧹", roles: ["admin", "manager", "reception", "housekeeping"] },
     { id: "finance", label: "Услуги и финансы", icon: "💳", roles: ["admin", "manager", "reception"] },
-    { id: "rag", label: "RAG Помощник", icon: "🤖", roles: ["admin", "manager", "reception", "housekeeping"] },
 ];
 
 class HotelFlowApp {
@@ -86,7 +84,7 @@ class HotelFlowApp {
         this.showLogin();
     }
 
-    async loadDemoHints() {
+    async loadDemoHints(attempt = 1) {
         const grid = document.getElementById("demo-accounts-grid");
         try {
             const hints = await this.api.get("/api/auth/demo-hints");
@@ -117,7 +115,12 @@ class HotelFlowApp {
                 });
             });
         } catch {
-            grid.innerHTML = `<p class="muted">Не удалось загрузить демо-подсказки.</p>`;
+            if (attempt < 6) {
+                grid.innerHTML = `<p class="muted">Ожидание запуска API-сервера (${attempt}/6)...</p>`;
+                setTimeout(() => this.loadDemoHints(attempt + 1), 1500);
+            } else {
+                grid.innerHTML = `<p class="muted">Сервер API еще не отвечает. Проверьте контейнер backend.</p>`;
+            }
         }
     }
 
@@ -195,7 +198,6 @@ class HotelFlowApp {
             else if (pageId === "guests") await renderGuestsPage(container, ctx);
             else if (pageId === "rooms") await renderRoomsPage(container, ctx, this.user.role === "housekeeping" ? "housekeeping" : "rooms");
             else if (pageId === "finance") await renderFinancePage(container, ctx);
-            else if (pageId === "rag") await renderRagPage(container, ctx);
         } catch (err) {
             container.innerHTML = `<div class="alert alert-danger">Ошибка загрузки раздела: ${escapeHtml(err.message)}</div>`;
         }

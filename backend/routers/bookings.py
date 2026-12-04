@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Response
 
 from backend.dependencies import AppContainer, get_container, get_current_user, require_roles
 from backend.schemas.models import (
@@ -99,8 +99,9 @@ def remove_service_from_booking(
     item_id: int,
     _: dict = Depends(require_roles("admin", "manager", "reception")),
     container: AppContainer = Depends(get_container),
-) -> None:
+) -> Response:
     container.catalog_service.remove_service_from_booking(booking_id, item_id)
+    return Response(status_code=204)
 
 
 @router.get("/{booking_id}/receipt")

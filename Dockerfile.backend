@@ -9,11 +9,7 @@ COPY requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY backend ./backend
-COPY frontend ./frontend
-COPY docs ./docs
-COPY scripts ./scripts
 COPY db ./db
-COPY README.md ./README.md
 
 EXPOSE 8000
 
